@@ -3,447 +3,509 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Unit Converter &amp; Practice</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <title>Unit Converter & Practice</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f4f6f9;
       --card: #ffffff;
-      --text: #18181b;
-      --muted: #52525b;
-      --border: #e4e4e7;
-      --accent: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --line-blue: #2563eb;
-      --ok: #15803d;
-      --err: #b91c1c;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-red: #dc2626;
+      --ok: #16a34a;
+      --bad: #dc2626;
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 20px 16px 48px;
+      padding: 24px 16px;
     }
-    .wrap {
-      max-width: 960px;
+
+    .container {
+      max-width: 980px;
       margin: 0 auto;
-      display: grid;
-      gap: 16px;
     }
-    header {
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 20px;
-      display: flex;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
       flex-wrap: wrap;
+    }
+
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .google-btn {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
     }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
-    .auth-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .user-pill {
-      font-size: 0.88rem;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 6px 12px;
-      border-radius: 999px;
-      display: none;
+
+    .google-btn:hover {
+      background: #f9fafb;
     }
+
     .grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 16px;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
     }
-    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 20px;
     }
-    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 520px) { .controls { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, button {
-      font: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-    }
-    input, select { width: 100%; background: #fff; color: var(--text); }
-    button { cursor: pointer; background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.secondary { background: #fff; color: var(--text); border-color: var(--border); }
 
-    /* สเกลแนวตั้งแบบใน Goodnotes */
+    .card h2 {
+      margin: 0 0 6px 0;
+      font-size: 18px;
+    }
+
+    .sub {
+      margin: 0 0 14px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* ตารางสเกลแนวตั้ง */
     .scale-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
+
     .scale-row {
       display: grid;
-      grid-template-columns: 62px 58px 80px 1fr auto;
+      grid-template-columns: 64px 44px 1fr auto;
       align-items: center;
-      gap: 8px;
       padding: 8px 12px;
-      border: 1px solid var(--border);
       border-radius: 8px;
-      background: #fafafa;
       cursor: pointer;
+      transition: background 0.15s;
+      font-size: 14px;
     }
-    .scale-row.from { border-color: var(--accent); background: var(--accent-soft); }
-    .scale-row.to { border-color: var(--ok); background: #f0fdf4; }
-    .exp { font-weight: 700; font-variant-numeric: tabular-nums; }
-    .sym { font-weight: 700; font-size: 1.02rem; }
-    .prefix-name { color: #dc2626; font-weight: 600; font-size: 0.92rem; }
-    .val { font-variant-numeric: tabular-nums; font-size: 0.92rem; text-align: right; }
-    .badge { font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; background: #e4e4e7; }
 
-    /* เส้นคั่น (unit) สีน้ำเงิน */
+    .scale-row:hover {
+      background: #f3f4f6;
+    }
+
+    .scale-row.selected {
+      background: #eff6ff;
+      outline: 1px solid #93c5fd;
+    }
+
+    .scale-exp {
+      font-weight: 600;
+    }
+
+    .scale-sym {
+      font-weight: 700;
+    }
+
+    .scale-name {
+      color: var(--accent-red);
+      font-weight: 600;
+    }
+
+    .scale-val {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
     .unit-divider {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 6px 0;
+      margin: 10px 0;
       cursor: pointer;
     }
-    .unit-divider .line {
-      flex: 1;
-      height: 2.5px;
-      background: var(--line-blue);
-      border-radius: 2px;
-    }
-    .unit-divider .unit-tag {
-      color: var(--line-blue);
-      font-weight: 700;
-      font-size: 0.95rem;
-      padding: 2px 10px;
-      border: 1.5px solid var(--line-blue);
-      border-radius: 999px;
-      background: #eff6ff;
-      white-space: nowrap;
-    }
-    .unit-divider.from .unit-tag { background: var(--line-blue); color: #fff; }
-    .unit-divider.to .unit-tag { border-color: var(--ok); color: var(--ok); background: #f0fdf4; }
 
-    /* ปุ่มระดับความยาก */
+    .unit-divider::before,
+    .unit-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .unit-pill {
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .selection-info {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: #334155;
+      min-height: 40px;
+    }
+
+    /* โจทย์ฝึกหัด */
     .diff-group {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
-    }
-    .diff-btn {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px;
-      font-weight: 600;
-    }
-    .diff-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+      margin: 10px 0 14px;
     }
 
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .feedback { margin-top: 10px; font-size: 0.94rem; min-height: 1.4em; }
-    .ok { color: var(--ok); font-weight: 600; }
-    .err { color: var(--err); font-weight: 600; }
-    .stats { display: flex; gap: 14px; font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
-    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+    .diff-btn {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f9fafb;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .diff-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .score-line {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .question-box {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hint-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .level-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 22px;
+    }
+
+    .feedback.ok { color: var(--ok); }
+    .feedback.bad { color: var(--bad); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+  <div class="container">
+    <div class="header">
       <div>
         <h1>เครื่องมือแปลงหน่วย &amp; โจทย์ฝึกหัด</h1>
-        <p class="sub">ตารางคำอุปสรรคพร้อมเลขยกกำลัง เส้นแบ่ง (unit) และระดับความยาก 3 ระดับ</p>
+        <p>ตารางอุปสรรคพร้อมเลขยกกำลัง เส้นแบ่งหน่วย (unit) และระดับความยาก 3 ระดับ</p>
       </div>
-      <div class="auth-box">
-        <span id="userPill" class="user-pill"></span>
-        <button id="signOutBtn" class="secondary" style="display:none;" type="button">ออกจากระบบ</button>
-        <div id="g_id_onload"
-             data-client_id="788081968609-5ogipsnqe0rmrh219gf69qjs4r68n7g2.apps.googleusercontent.com"
-             data-callback="handleCredentialResponse"
-             data-auto_prompt="false"></div>
-        <div class="g_id_signin" data-type="standard" data-size="medium" data-theme="outline"></div>
-      </div>
-    </header>
+      <button class="google-btn" id="googleSignInBtn" type="button">
+        <span>G</span> ลงชื่อเข้าใช้ด้วย Google
+      </button>
+    </div>
 
     <div class="grid">
-      <section class="card">
+      <!-- ฝั่งซ้าย: สเกลแปลงหน่วยแนวตั้ง (เอา 3 ช่องบนออกแล้ว) -->
+      <div class="card">
         <h2>สเกลแปลงหน่วยแนวตั้ง</h2>
-        <div class="controls">
-          <div>
-            <label for="baseUnitInput">หน่วยฐาน (unit)</label>
-            <input id="baseUnitInput" type="text" value="g" maxlength="4" />
-          </div>
-          <div>
-            <label for="inputVal">ค่าที่กรอก</label>
-            <input id="inputVal" type="number" step="any" value="1" />
-          </div>
-          <div>
-            <label for="unitSelect">หน่วยของค่าที่กรอก</label>
-            <select id="unitSelect"></select>
-          </div>
+        <p class="sub">คลิกที่แถว (หรือเส้น (unit)) เพื่อเลือกเป็นต้นทาง / ปลายทาง</p>
+        <div class="scale-list" id="scaleList"></div>
+        <div class="selection-info" id="selectionInfo">
+          ยังไม่ได้เลือกหน่วย (คลิกที่แถวแรกเพื่อเลือกต้นทาง และแถวที่สองเพื่อดูตัวคูณ)
         </div>
-        <p class="sub" style="margin-bottom:10px;">
-          คลิกที่แถว (หรือเส้น <strong>(unit)</strong>) เพื่อเลือกเป็นต้นทาง / ปลายทาง
-        </p>
-        <div id="scaleList" class="scale-list"></div>
-      </section>
+      </div>
 
-      <section class="card">
+      <!-- ฝั่งขวา: โจทย์ฝึกหัด -->
+      <div class="card">
         <h2>โจทย์ฝึกหัด</h2>
-        <label>เลือกระดับความยาก</label>
+        <div class="hint-label">เลือกระดับความยาก</div>
         <div class="diff-group">
-          <button type="button" class="diff-btn active" data-diff="easy">ง่าย</button>
-          <button type="button" class="diff-btn" data-diff="medium">กลาง</button>
-          <button type="button" class="diff-btn" data-diff="hard">ยาก</button>
+          <button class="diff-btn active" data-level="easy" type="button">ง่าย</button>
+          <button class="diff-btn" data-level="medium" type="button">กลาง</button>
+          <button class="diff-btn" data-level="hard" type="button">ยาก</button>
         </div>
-        <div class="stats">
-          <span>ถูก: <strong id="scoreOk">0</strong></span>
-          <span>ทำแล้ว: <strong id="scoreTotal">0</strong></span>
+
+        <div class="score-line" id="scoreLine">ถูก: 0 &nbsp; ทำแล้ว: 0</div>
+        <div class="question-box" id="questionText">กำลังสร้างโจทย์...</div>
+        <div class="hint-label">คำตอบ (ตัวเลข หรือเลขยกกำลัง เช่น 1e-3)</div>
+        <input class="answer-input" id="answerInput" type="text" placeholder="กรอกคำตอบ" />
+        <div class="level-note" id="levelNote">
+          ระดับง่าย: หน่วยใกล้กัน (k ถึง m) เลขชี้กำลังต่างกันไม่เกิน 3
         </div>
-        <p id="questionText" style="font-size:1.1rem; font-weight:700; margin:12px 0;"></p>
-        <label for="answerInput">คำตอบ (ตัวเลข หรือเลขยกกำลัง เช่น 1e-3)</label>
-        <input id="answerInput" type="text" inputmode="decimal" placeholder="กรอกคำตอบ" />
-        <div class="hint" id="diffHint">ระดับง่าย: หน่วยใกล้กัน เลขยกกำลังไม่เกิน ±3</div>
-        <div class="row-actions">
-          <button id="checkBtn" type="button">ส่งคำตอบ</button>
-          <button id="nextBtn" class="secondary" type="button">สุ่มโจทย์ใหม่</button>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="submitBtn" type="button">ส่งคำตอบ</button>
+          <button class="btn-secondary" id="newBtn" type="button">สุ่มโจทย์ใหม่</button>
         </div>
-        <div id="feedback" class="feedback"></div>
-      </section>
+        <div class="feedback" id="feedback"></div>
+      </div>
     </div>
   </div>
 
   <script>
+    // ค่าเริ่มต้นคงที่ (แทน 3 ช่องที่เอาออก)
+    const BASE_UNIT = "g";
+    const BASE_VALUE = 1;
+
     const PREFIXES = [
-      { key: "G",  sym: "G",  name: "giga",  exp: 9 },
-      { key: "M",  sym: "M",  name: "Mega",  exp: 6 },
-      { key: "k",  sym: "K",  name: "kilo",  exp: 3 },
-      { key: "h",  sym: "h",  name: "hecto", exp: 2 },
-      { key: "da", sym: "da", name: "deka",  exp: 1 },
-      { key: "base", sym: "", name: "(unit)", exp: 0, isDivider: true },
-      { key: "d",  sym: "d",  name: "deci",  exp: -1 },
-      { key: "c",  sym: "c",  name: "centi", exp: -2 },
-      { key: "m",  sym: "m",  name: "milli", exp: -3 },
-      { key: "u",  sym: "µ",  name: "micro", exp: -6 },
-      { key: "n",  sym: "n",  name: "nano",  exp: -9 }
+      { sym: "G", name: "giga", exp: 9 },
+      { sym: "M", name: "Mega", exp: 6 },
+      { sym: "k", name: "kilo", exp: 3 },
+      { sym: "h", name: "hecto", exp: 2 },
+      { sym: "da", name: "deka", exp: 1 },
+      { sym: "", name: "(unit)", exp: 0, isUnit: true },
+      { sym: "d", name: "deci", exp: -1 },
+      { sym: "c", name: "centi", exp: -2 },
+      { sym: "m", name: "milli", exp: -3 },
+      { sym: "µ", name: "micro", exp: -6 },
+      { sym: "n", name: "nano", exp: -9 },
     ];
 
-    let difficulty = "easy";
-    let fromKey = "k";
-    let toKey = "base";
-    let pickToggle = true;
-    let currentQ = null;
-    let okCount = 0;
+    const LEVEL_NOTES = {
+      easy: "ระดับง่าย: หน่วยใกล้กัน (k ถึง m) เลขชี้กำลังต่างกันไม่เกิน 3",
+      medium: "ระดับกลาง: หน่วยกว้างขึ้น (M ถึง µ) เลขชี้กำลังต่างกันไม่เกิน 6",
+      hard: "ระดับยาก: ทุกหน่วยในตาราง (G ถึง n) อาจได้คำตอบเป็นเลขยกกำลัง",
+    };
+
+    const LEVEL_POOL = {
+      easy: PREFIXES.filter((p) => p.exp <= 3 && p.exp >= -3),
+      medium: PREFIXES.filter((p) => p.exp <= 6 && p.exp >= -6),
+      hard: PREFIXES,
+    };
+
+    let selected = [];
+    let currentLevel = "easy";
+    let currentQuestion = null;
+    let correctCount = 0;
     let totalCount = 0;
 
-    const baseUnitInput = document.getElementById("baseUnitInput");
-    const unitSelect = document.getElementById("unitSelect");
-    const inputVal = document.getElementById("inputVal");
-    const scaleList = document.getElementById("scaleList");
-
-    function getBaseUnit() {
-      return (baseUnitInput.value || "g").trim();
-    }
-
-    function formatUnit(p) {
-      const b = getBaseUnit();
-      return p.key === "base" ? b : `${p.sym}${b}`;
-    }
-
-    function rebuildSelect() {
-      const prev = unitSelect.value || fromKey;
-      unitSelect.innerHTML = "";
-      PREFIXES.forEach(p => {
-        const opt = document.createElement("option");
-        opt.value = p.key;
-        opt.textContent = p.key === "base" ? `${getBaseUnit()} (10^0)` : `${p.sym} (${formatUnit(p)}) — 10^${p.exp}`;
-        unitSelect.appendChild(opt);
-      });
-      unitSelect.value = prev;
-    }
-
-    function formatNum(n) {
-      if (!Number.isFinite(n)) return "-";
-      if (Math.abs(n) >= 1e7 || (n !== 0 && Math.abs(n) < 1e-5)) return n.toExponential(4);
-      return Number(n.toPrecision(8)).toString();
+    function formatValue(val) {
+      if (val === 0) return "0";
+      if (Math.abs(val) >= 1e5 || Math.abs(val) < 1e-3) {
+        return val.toExponential(4);
+      }
+      return Number(val.toPrecision(6)).toString();
     }
 
     function renderScale() {
-      const val = parseFloat(inputVal.value);
-      const fromUnit = PREFIXES.find(p => p.key === unitSelect.value) || PREFIXES[5];
-      const baseVal = Number.isFinite(val) ? val * Math.pow(10, fromUnit.exp) : 0;
+      const container = document.getElementById("scaleList");
+      container.innerHTML = "";
 
-      scaleList.innerHTML = "";
-      PREFIXES.forEach(p => {
-        const converted = baseVal / Math.pow(10, p.exp);
-        if (p.isDivider) {
+      PREFIXES.forEach((p) => {
+        const val = BASE_VALUE * Math.pow(10, -p.exp);
+        const unitLabel = `${p.sym}${BASE_UNIT}`;
+        const isSelected = selected.some((s) => s.exp === p.exp);
+
+        if (p.isUnit) {
           const div = document.createElement("div");
-          div.className = "unit-divider" + (p.key === fromKey ? " from" : "") + (p.key === toKey ? " to" : "");
-          div.innerHTML = `
-            <div class="line"></div>
-            <div class="unit-tag">(unit) ${getBaseUnit()} = ${formatNum(converted)}</div>
-            <div class="line"></div>
-          `;
-          div.addEventListener("click", () => selectUnit(p.key));
-          scaleList.appendChild(div);
+          div.className = "unit-divider";
+          div.innerHTML = `<span class="unit-pill">(unit) ${BASE_UNIT} = ${BASE_VALUE}</span>`;
+          if (isSelected) div.style.opacity = "0.85";
+          div.onclick = () => selectUnit(p);
+          container.appendChild(div);
           return;
         }
 
         const row = document.createElement("div");
-        row.className = "scale-row" + (p.key === fromKey ? " from" : "") + (p.key === toKey ? " to" : "");
-        const tag = p.key === fromKey ? "FROM" : (p.key === toKey ? "TO" : "");
+        row.className = "scale-row" + (isSelected ? " selected" : "");
         row.innerHTML = `
-          <span class="exp">10<sup>${p.exp}</sup></span>
-          <span class="sym">${p.sym}</span>
-          <span class="prefix-name">${p.name}</span>
-          <span class="val">${formatNum(converted)} ${formatUnit(p)}</span>
-          <span class="badge">${tag}</span>
+          <span class="scale-exp">10<sup>${p.exp}</sup></span>
+          <span class="scale-sym">${p.sym}</span>
+          <span class="scale-name">${p.name}</span>
+          <span class="scale-val">${formatValue(val)} ${unitLabel}</span>
         `;
-        row.addEventListener("click", () => selectUnit(p.key));
-        scaleList.appendChild(row);
+        row.onclick = () => selectUnit(p);
+        container.appendChild(row);
       });
     }
 
-    function selectUnit(key) {
-      if (pickToggle) {
-        fromKey = key;
-        unitSelect.value = key;
-      } else {
-        toKey = key;
-      }
-      pickToggle = !pickToggle;
+    function selectUnit(p) {
+      if (selected.length >= 2) selected = [];
+      selected.push(p);
       renderScale();
+
+      const info = document.getElementById("selectionInfo");
+      if (selected.length === 1) {
+        const label = `${selected[0].sym}${BASE_UNIT}`;
+        info.textContent = `เลือกต้นทาง: ${label} (10^${selected[0].exp}) — คลิกอีกแถวเพื่อเลือกปลายทาง`;
+      } else {
+        const from = selected[0];
+        const to = selected[1];
+        const diff = from.exp - to.exp;
+        const factor = Math.pow(10, diff);
+        info.innerHTML = `แปลงจาก <b>${from.sym}${BASE_UNIT}</b> → <b>${to.sym}${BASE_UNIT}</b> : คูณด้วย <b>10<sup>${diff}</sup></b> (${formatValue(factor)})`;
+      }
     }
 
-    function newQuestion() {
-      let pool;
-      let maxGap;
-      if (difficulty === "easy") {
-        pool = PREFIXES.filter(p => p.exp >= -3 && p.exp <= 3);
-        maxGap = 3;
-        document.getElementById("diffHint").textContent = "ระดับง่าย: หน่วยใกล้กัน (k ถึง m) เลขชี้กำลังต่างกันไม่เกิน 3";
-      } else if (difficulty === "medium") {
-        pool = PREFIXES.filter(p => p.exp >= -6 && p.exp <= 6);
-        maxGap = 6;
-        document.getElementById("diffHint").textContent = "ระดับกลาง: รวม M และ µ ช่วงแปลงกว้างขึ้น";
-      } else {
-        pool = PREFIXES;
-        maxGap = 18;
-        document.getElementById("diffHint").textContent = "ระดับยาก: ครบทุกตัวตั้งแต่ G (10⁹) ถึง n (10⁻⁹)";
-      }
+    function generateQuestion() {
+      const pool = LEVEL_POOL[currentLevel];
+      const maxDiff = currentLevel === "easy" ? 3 : currentLevel === "medium" ? 6 : 18;
 
-      let uFrom, uTo;
+      let from, to;
       do {
-        uFrom = pool[Math.floor(Math.random() * pool.length)];
-        uTo = pool[Math.floor(Math.random() * pool.length)];
-      } while (uFrom.key === uTo.key || Math.abs(uFrom.exp - uTo.exp) > maxGap);
+        from = pool[Math.floor(Math.random() * pool.length)];
+        to = pool[Math.floor(Math.random() * pool.length)];
+      } while (from.exp === to.exp || Math.abs(from.exp - to.exp) > maxDiff);
 
-      const val = difficulty === "easy"
-        ? Math.floor(Math.random() * 9 + 1) * (Math.random() > 0.5 ? 10 : 1)
-        : Math.floor(Math.random() * 90) + 10;
+      const amount = Math.floor(Math.random() * 9 + 1) * (Math.random() < 0.5 ? 10 : 1);
+      const answer = amount * Math.pow(10, from.exp - to.exp);
 
-      const answer = val * Math.pow(10, uFrom.exp - uTo.exp);
-      currentQ = { val, uFrom, uTo, answer };
-
+      currentQuestion = { from, to, amount, answer };
       document.getElementById("questionText").textContent =
-        `จงแปลงค่า ${val} ${formatUnit(uFrom)} ให้เป็น ${formatUnit(uTo)}`;
+        `จงแปลงค่า ${amount} ${from.sym}${BASE_UNIT} ให้เป็น ${to.sym}${BASE_UNIT}`;
       document.getElementById("answerInput").value = "";
       document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").className = "feedback";
     }
 
-    document.querySelectorAll(".diff-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        difficulty = btn.dataset.diff;
-        newQuestion();
-      });
-    });
-
-    document.getElementById("checkBtn").addEventListener("click", () => {
-      if (!currentQ) return;
+    function checkAnswer() {
+      if (!currentQuestion) return;
       const raw = document.getElementById("answerInput").value.trim().replace(/,/g, "");
-      const userAns = Number(raw);
+      const userVal = Number(raw);
       const fb = document.getElementById("feedback");
 
-      if (!raw || !Number.isFinite(userAns)) {
-        fb.className = "feedback err";
-        fb.textContent = "กรุณากรอกตัวเลขก่อนครับ";
+      if (raw === "" || Number.isNaN(userVal)) {
+        fb.textContent = "กรุณากรอกคำตอบเป็นตัวเลข เช่น 90 หรือ 1e-3";
+        fb.className = "feedback bad";
         return;
       }
 
-      totalCount += 1;
-      document.getElementById("scoreTotal").textContent = totalCount;
+      totalCount++;
+      const expected = currentQuestion.answer;
+      const tol = Math.max(Math.abs(expected) * 1e-4, 1e-12);
 
-      const tol = Math.max(1e-12, Math.abs(currentQ.answer) * 1e-4);
-      if (Math.abs(userAns - currentQ.answer) <= tol) {
-        okCount += 1;
-        document.getElementById("scoreOk").textContent = okCount;
+      if (Math.abs(userVal - expected) <= tol) {
+        correctCount++;
+        fb.textContent = `ถูกต้อง! คำตอบคือ ${formatValue(expected)} ${currentQuestion.to.sym}${BASE_UNIT}`;
         fb.className = "feedback ok";
-        fb.textContent = `ถูกต้อง! เฉลยคือ ${formatNum(currentQ.answer)} ${formatUnit(currentQ.uTo)}`;
       } else {
-        fb.className = "feedback err";
-        fb.textContent = `ยังไม่ถูก เฉลยคือ ${formatNum(currentQ.answer)} ${formatUnit(currentQ.uTo)}`;
+        fb.textContent = `ยังไม่ถูก คำตอบที่ถูกต้องคือ ${formatValue(expected)} ${currentQuestion.to.sym}${BASE_UNIT}`;
+        fb.className = "feedback bad";
       }
-    });
-
-    document.getElementById("nextBtn").addEventListener("click", newQuestion);
-    inputVal.addEventListener("input", renderScale);
-    baseUnitInput.addEventListener("input", () => {
-      rebuildSelect();
-      renderScale();
-      if (currentQ) {
-        document.getElementById("questionText").textContent =
-          `จงแปลงค่า ${currentQ.val} ${formatUnit(currentQ.uFrom)} ให้เป็น ${formatUnit(currentQ.uTo)}`;
-      }
-    });
-    unitSelect.addEventListener("change", () => {
-      fromKey = unitSelect.value;
-      renderScale();
-    });
-
-    function parseJwt(token) {
-      const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-      return JSON.parse(decodeURIComponent(atob(base64).split("").map(c =>
-        "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)
-      ).join("")));
+      document.getElementById("scoreLine").innerHTML = `ถูก: ${correctCount} &nbsp; ทำแล้ว: ${totalCount}`;
     }
 
-    window.handleCredentialResponse = function (response) {
-      const profile = parseJwt(response.credential);
-      const pill = document.getElementById("userPill");
-      pill.textContent = profile.name || profile.email || "เข้าสู่ระบบแล้ว";
-      pill.style.display = "inline-block";
-      document.getElementById("signOutBtn").style.display = "inline-block";
-    };
-
-    document.getElementById("signOutBtn").addEventListener("click", () => {
-      if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
-      document.getElementById("userPill").style.display = "none";
-      document.getElementById("signOutBtn").style.display = "none";
+    document.querySelectorAll(".diff-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".diff-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentLevel = btn.dataset.level;
+        document.getElementById("levelNote").textContent = LEVEL_NOTES[currentLevel];
+        generateQuestion();
+      });
     });
 
-    rebuildSelect();
+    document.getElementById("submitBtn").addEventListener("click", checkAnswer);
+    document.getElementById("newBtn").addEventListener("click", generateQuestion);
+    document.getElementById("answerInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkAnswer();
+    });
+
+    document.getElementById("googleSignInBtn").addEventListener("click", () => {
+      alert("788081968609-5ogipsnqe0rmrh219gf69qjs4r68n7g2.apps.googleusercontent.com");
+    });
+
     renderScale();
-    newQuestion();
+    generateQuestion();
   </script>
 </body>
 </html>
