@@ -1,119 +1,449 @@
-ผมกำลังเตรียมชุดโค้ดที่รวมระบบล็อกอิน Google OAuth สเกลแปลงหน่วยแนวตั้งที่ปรับหน่วยได้ และตัวสร้างโจทย์อัตโนมัติให้เลยครับ สามารถคัดลอกโค้ดนี้ไปวางในหน้าต่าง Notepad ได้เลยครับ
-
-```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unit Converter & Practice</title>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <style>
-        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
-        #login-screen { display: flex; flex-direction: column; align-items: center; margin-top: 50px; }
-        #app-screen { display: none; width: 100%; max-width: 400px; }
-        .scale-container { border-top: 2px solid #333; border-bottom: 2px solid #333; padding: 10px 0; margin: 20px 0; display: flex; flex-direction: column; align-items: center; }
-        .unit-input { font-size: 1.5rem; text-align: center; width: 80px; margin: 10px 0; border: 1px solid #ccc; }
-        .scale-item { margin: 5px 0; font-weight: bold; }
-        .question-box { background: #f9f9f9; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit Converter &amp; Practice</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --line-blue: #2563eb;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 16px 48px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .auth-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .user-pill {
+      font-size: 0.88rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 520px) { .controls { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+    input, select { width: 100%; background: #fff; color: var(--text); }
+    button { cursor: pointer; background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.secondary { background: #fff; color: var(--text); border-color: var(--border); }
+
+    /* สเกลแนวตั้งแบบใน Goodnotes */
+    .scale-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .scale-row {
+      display: grid;
+      grid-template-columns: 62px 58px 80px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafafa;
+      cursor: pointer;
+    }
+    .scale-row.from { border-color: var(--accent); background: var(--accent-soft); }
+    .scale-row.to { border-color: var(--ok); background: #f0fdf4; }
+    .exp { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .sym { font-weight: 700; font-size: 1.02rem; }
+    .prefix-name { color: #dc2626; font-weight: 600; font-size: 0.92rem; }
+    .val { font-variant-numeric: tabular-nums; font-size: 0.92rem; text-align: right; }
+    .badge { font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; background: #e4e4e7; }
+
+    /* เส้นคั่น (unit) สีน้ำเงิน */
+    .unit-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0;
+      cursor: pointer;
+    }
+    .unit-divider .line {
+      flex: 1;
+      height: 2.5px;
+      background: var(--line-blue);
+      border-radius: 2px;
+    }
+    .unit-divider .unit-tag {
+      color: var(--line-blue);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 2px 10px;
+      border: 1.5px solid var(--line-blue);
+      border-radius: 999px;
+      background: #eff6ff;
+      white-space: nowrap;
+    }
+    .unit-divider.from .unit-tag { background: var(--line-blue); color: #fff; }
+    .unit-divider.to .unit-tag { border-color: var(--ok); color: var(--ok); background: #f0fdf4; }
+
+    /* ปุ่มระดับความยาก */
+    .diff-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .diff-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px;
+      font-weight: 600;
+    }
+    .diff-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .feedback { margin-top: 10px; font-size: 0.94rem; min-height: 1.4em; }
+    .ok { color: var(--ok); font-weight: 600; }
+    .err { color: var(--err); font-weight: 600; }
+    .stats { display: flex; gap: 14px; font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  </style>
 </head>
 <body>
-
-    <div id="login-screen">
-        <h2>กรุณาลงชื่อเข้าใช้</h2>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>เครื่องมือแปลงหน่วย &amp; โจทย์ฝึกหัด</h1>
+        <p class="sub">ตารางคำอุปสรรคพร้อมเลขยกกำลัง เส้นแบ่ง (unit) และระดับความยาก 3 ระดับ</p>
+      </div>
+      <div class="auth-box">
+        <span id="userPill" class="user-pill"></span>
+        <button id="signOutBtn" class="secondary" style="display:none;" type="button">ออกจากระบบ</button>
         <div id="g_id_onload"
              data-client_id="788081968609-5ogipsnqe0rmrh219gf69qjs4r68n7g2.apps.googleusercontent.com"
              data-callback="handleCredentialResponse"
-             data-auto_prompt="false">
+             data-auto_prompt="false"></div>
+        <div class="g_id_signin" data-type="standard" data-size="medium" data-theme="outline"></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>สเกลแปลงหน่วยแนวตั้ง</h2>
+        <div class="controls">
+          <div>
+            <label for="baseUnitInput">หน่วยฐาน (unit)</label>
+            <input id="baseUnitInput" type="text" value="g" maxlength="4" />
+          </div>
+          <div>
+            <label for="inputVal">ค่าที่กรอก</label>
+            <input id="inputVal" type="number" step="any" value="1" />
+          </div>
+          <div>
+            <label for="unitSelect">หน่วยของค่าที่กรอก</label>
+            <select id="unitSelect"></select>
+          </div>
         </div>
-        <div class="g_id_signin" data-type="standard"></div>
+        <p class="sub" style="margin-bottom:10px;">
+          คลิกที่แถว (หรือเส้น <strong>(unit)</strong>) เพื่อเลือกเป็นต้นทาง / ปลายทาง
+        </p>
+        <div id="scaleList" class="scale-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>โจทย์ฝึกหัด</h2>
+        <label>เลือกระดับความยาก</label>
+        <div class="diff-group">
+          <button type="button" class="diff-btn active" data-diff="easy">ง่าย</button>
+          <button type="button" class="diff-btn" data-diff="medium">กลาง</button>
+          <button type="button" class="diff-btn" data-diff="hard">ยาก</button>
+        </div>
+        <div class="stats">
+          <span>ถูก: <strong id="scoreOk">0</strong></span>
+          <span>ทำแล้ว: <strong id="scoreTotal">0</strong></span>
+        </div>
+        <p id="questionText" style="font-size:1.1rem; font-weight:700; margin:12px 0;"></p>
+        <label for="answerInput">คำตอบ (ตัวเลข หรือเลขยกกำลัง เช่น 1e-3)</label>
+        <input id="answerInput" type="text" inputmode="decimal" placeholder="กรอกคำตอบ" />
+        <div class="hint" id="diffHint">ระดับง่าย: หน่วยใกล้กัน เลขยกกำลังไม่เกิน ±3</div>
+        <div class="row-actions">
+          <button id="checkBtn" type="button">ส่งคำตอบ</button>
+          <button id="nextBtn" class="secondary" type="button">สุ่มโจทย์ใหม่</button>
+        </div>
+        <div id="feedback" class="feedback"></div>
+      </section>
     </div>
+  </div>
 
-    <div id="app-screen">
-        <h2>เครื่องมือแปลงหน่วย</h2>
-        <div class="scale-container">
-            <div class="scale-item">G (Giga)</div>
-            <div class="scale-item">M (Mega)</div>
-            <div class="scale-item">k (Kilo)</div>
-            <div class="scale-item">h (Hecto)</div>
-            <div class="scale-item">da (Deca)</div>
-            <input type="text" id="base-unit" class="unit-input" value="m" oninput="updateUnit()">
-            <div class="scale-item">d (Deci)</div>
-            <div class="scale-item">c (Centi)</div>
-            <div class="scale-item">m (Milli)</div>
-            <div class="scale-item">μ (Micro)</div>
-            <div class="scale-item">n (Nano)</div>
-        </div>
+  <script>
+    const PREFIXES = [
+      { key: "G",  sym: "G",  name: "giga",  exp: 9 },
+      { key: "M",  sym: "M",  name: "Mega",  exp: 6 },
+      { key: "k",  sym: "K",  name: "kilo",  exp: 3 },
+      { key: "h",  sym: "h",  name: "hecto", exp: 2 },
+      { key: "da", sym: "da", name: "deka",  exp: 1 },
+      { key: "base", sym: "", name: "(unit)", exp: 0, isDivider: true },
+      { key: "d",  sym: "d",  name: "deci",  exp: -1 },
+      { key: "c",  sym: "c",  name: "centi", exp: -2 },
+      { key: "m",  sym: "m",  name: "milli", exp: -3 },
+      { key: "u",  sym: "µ",  name: "micro", exp: -6 },
+      { key: "n",  sym: "n",  name: "nano",  exp: -9 }
+    ];
 
-        <div class="question-box">
-            <h3>โจทย์ฝึกหัด</h3>
-            <p id="question-text">กำลังโหลดโจทย์...</p>
-            <input type="number" id="answer-input" placeholder="คำตอบ">
-            <button onclick="checkAnswer()">ส่งคำตอบ</button>
-            <p id="feedback"></p>
-        </div>
-    </div>
+    let difficulty = "easy";
+    let fromKey = "k";
+    let toKey = "base";
+    let pickToggle = true;
+    let currentQ = null;
+    let okCount = 0;
+    let totalCount = 0;
 
-    <script>
-        let currentQuestion = { question: "", answer: 0 };
-        const prefixes = [
-            { name: 'G', factor: 1e9 },
-            { name: 'M', factor: 1e6 },
-            { name: 'k', factor: 1e3 },
-            { name: 'h', factor: 1e2 },
-            { name: 'da', factor: 1e1 },
-            { name: '', factor: 1 },
-            { name: 'd', factor: 1e-1 },
-            { name: 'c', factor: 1e-2 },
-            { name: 'm', factor: 1e-3 },
-            { name: 'μ', factor: 1e-6 },
-            { name: 'n', factor: 1e-9 }
-        ];
+    const baseUnitInput = document.getElementById("baseUnitInput");
+    const unitSelect = document.getElementById("unitSelect");
+    const inputVal = document.getElementById("inputVal");
+    const scaleList = document.getElementById("scaleList");
 
-        function handleCredentialResponse(response) {
-            document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('app-screen').style.display = 'block';
-            generateQuestion();
+    function getBaseUnit() {
+      return (baseUnitInput.value || "g").trim();
+    }
+
+    function formatUnit(p) {
+      const b = getBaseUnit();
+      return p.key === "base" ? b : `${p.sym}${b}`;
+    }
+
+    function rebuildSelect() {
+      const prev = unitSelect.value || fromKey;
+      unitSelect.innerHTML = "";
+      PREFIXES.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.key;
+        opt.textContent = p.key === "base" ? `${getBaseUnit()} (10^0)` : `${p.sym} (${formatUnit(p)}) — 10^${p.exp}`;
+        unitSelect.appendChild(opt);
+      });
+      unitSelect.value = prev;
+    }
+
+    function formatNum(n) {
+      if (!Number.isFinite(n)) return "-";
+      if (Math.abs(n) >= 1e7 || (n !== 0 && Math.abs(n) < 1e-5)) return n.toExponential(4);
+      return Number(n.toPrecision(8)).toString();
+    }
+
+    function renderScale() {
+      const val = parseFloat(inputVal.value);
+      const fromUnit = PREFIXES.find(p => p.key === unitSelect.value) || PREFIXES[5];
+      const baseVal = Number.isFinite(val) ? val * Math.pow(10, fromUnit.exp) : 0;
+
+      scaleList.innerHTML = "";
+      PREFIXES.forEach(p => {
+        const converted = baseVal / Math.pow(10, p.exp);
+        if (p.isDivider) {
+          const div = document.createElement("div");
+          div.className = "unit-divider" + (p.key === fromKey ? " from" : "") + (p.key === toKey ? " to" : "");
+          div.innerHTML = `
+            <div class="line"></div>
+            <div class="unit-tag">(unit) ${getBaseUnit()} = ${formatNum(converted)}</div>
+            <div class="line"></div>
+          `;
+          div.addEventListener("click", () => selectUnit(p.key));
+          scaleList.appendChild(div);
+          return;
         }
 
-        function updateUnit() {
-            const baseUnit = document.getElementById('base-unit').value || 'หน่วย';
-            document.querySelectorAll('.scale-item').forEach((el, index) => {
-                const prefix = ['G', 'M', 'k', 'h', 'da', '', 'd', 'c', 'm', 'μ', 'n'][index];
-                el.innerText = `${prefix} (${prefix}${baseUnit})`;
-            });
-            generateQuestion();
-        }
+        const row = document.createElement("div");
+        row.className = "scale-row" + (p.key === fromKey ? " from" : "") + (p.key === toKey ? " to" : "");
+        const tag = p.key === fromKey ? "FROM" : (p.key === toKey ? "TO" : "");
+        row.innerHTML = `
+          <span class="exp">10<sup>${p.exp}</sup></span>
+          <span class="sym">${p.sym}</span>
+          <span class="prefix-name">${p.name}</span>
+          <span class="val">${formatNum(converted)} ${formatUnit(p)}</span>
+          <span class="badge">${tag}</span>
+        `;
+        row.addEventListener("click", () => selectUnit(p.key));
+        scaleList.appendChild(row);
+      });
+    }
 
-        function generateQuestion() {
-            const baseUnit = document.getElementById('base-unit').value || 'm';
-            const fromIdx = Math.floor(Math.random() * prefixes.length);
-            const toIdx = Math.floor(Math.random() * prefixes.length);
-            
-            const fromPrefix = prefixes[fromIdx].name;
-            const toPrefix = prefixes[toIdx].name;
-            const value = Math.floor(Math.random() * 100) + 1;
+    function selectUnit(key) {
+      if (pickToggle) {
+        fromKey = key;
+        unitSelect.value = key;
+      } else {
+        toKey = key;
+      }
+      pickToggle = !pickToggle;
+      renderScale();
+    }
 
-            currentQuestion.question = `จงแปลงค่า ${value} ${fromPrefix}${baseUnit} ให้เป็น ${toPrefix}${baseUnit}`;
-            currentQuestion.answer = (value * prefixes[fromIdx].factor) / prefixes[toIdx].factor;
+    function newQuestion() {
+      let pool;
+      let maxGap;
+      if (difficulty === "easy") {
+        pool = PREFIXES.filter(p => p.exp >= -3 && p.exp <= 3);
+        maxGap = 3;
+        document.getElementById("diffHint").textContent = "ระดับง่าย: หน่วยใกล้กัน (k ถึง m) เลขชี้กำลังต่างกันไม่เกิน 3";
+      } else if (difficulty === "medium") {
+        pool = PREFIXES.filter(p => p.exp >= -6 && p.exp <= 6);
+        maxGap = 6;
+        document.getElementById("diffHint").textContent = "ระดับกลาง: รวม M และ µ ช่วงแปลงกว้างขึ้น";
+      } else {
+        pool = PREFIXES;
+        maxGap = 18;
+        document.getElementById("diffHint").textContent = "ระดับยาก: ครบทุกตัวตั้งแต่ G (10⁹) ถึง n (10⁻⁹)";
+      }
 
-            document.getElementById('question-text').innerText = currentQuestion.question;
-            document.getElementById('feedback').innerText = '';
-            document.getElementById('answer-input').value = '';
-        }
+      let uFrom, uTo;
+      do {
+        uFrom = pool[Math.floor(Math.random() * pool.length)];
+        uTo = pool[Math.floor(Math.random() * pool.length)];
+      } while (uFrom.key === uTo.key || Math.abs(uFrom.exp - uTo.exp) > maxGap);
 
-        function checkAnswer() {
-            const userAnswer = parseFloat(document.getElementById('answer-input').value);
-            if (Math.abs(userAnswer - currentQuestion.answer) < 0.001) {
-                document.getElementById('feedback').innerText = 'ถูกต้องครับ!';
-                setTimeout(generateQuestion, 2000);
-            } else {
-                document.getElementById('feedback').innerText = 'ลองใหม่อีกครั้งนะครับ';
-            }
-        }
-    </script>
+      const val = difficulty === "easy"
+        ? Math.floor(Math.random() * 9 + 1) * (Math.random() > 0.5 ? 10 : 1)
+        : Math.floor(Math.random() * 90) + 10;
+
+      const answer = val * Math.pow(10, uFrom.exp - uTo.exp);
+      currentQ = { val, uFrom, uTo, answer };
+
+      document.getElementById("questionText").textContent =
+        `จงแปลงค่า ${val} ${formatUnit(uFrom)} ให้เป็น ${formatUnit(uTo)}`;
+      document.getElementById("answerInput").value = "";
+      document.getElementById("feedback").textContent = "";
+    }
+
+    document.querySelectorAll(".diff-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        difficulty = btn.dataset.diff;
+        newQuestion();
+      });
+    });
+
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      if (!currentQ) return;
+      const raw = document.getElementById("answerInput").value.trim().replace(/,/g, "");
+      const userAns = Number(raw);
+      const fb = document.getElementById("feedback");
+
+      if (!raw || !Number.isFinite(userAns)) {
+        fb.className = "feedback err";
+        fb.textContent = "กรุณากรอกตัวเลขก่อนครับ";
+        return;
+      }
+
+      totalCount += 1;
+      document.getElementById("scoreTotal").textContent = totalCount;
+
+      const tol = Math.max(1e-12, Math.abs(currentQ.answer) * 1e-4);
+      if (Math.abs(userAns - currentQ.answer) <= tol) {
+        okCount += 1;
+        document.getElementById("scoreOk").textContent = okCount;
+        fb.className = "feedback ok";
+        fb.textContent = `ถูกต้อง! เฉลยคือ ${formatNum(currentQ.answer)} ${formatUnit(currentQ.uTo)}`;
+      } else {
+        fb.className = "feedback err";
+        fb.textContent = `ยังไม่ถูก เฉลยคือ ${formatNum(currentQ.answer)} ${formatUnit(currentQ.uTo)}`;
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", newQuestion);
+    inputVal.addEventListener("input", renderScale);
+    baseUnitInput.addEventListener("input", () => {
+      rebuildSelect();
+      renderScale();
+      if (currentQ) {
+        document.getElementById("questionText").textContent =
+          `จงแปลงค่า ${currentQ.val} ${formatUnit(currentQ.uFrom)} ให้เป็น ${formatUnit(currentQ.uTo)}`;
+      }
+    });
+    unitSelect.addEventListener("change", () => {
+      fromKey = unitSelect.value;
+      renderScale();
+    });
+
+    function parseJwt(token) {
+      const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(decodeURIComponent(atob(base64).split("").map(c =>
+        "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)
+      ).join("")));
+    }
+
+    window.handleCredentialResponse = function (response) {
+      const profile = parseJwt(response.credential);
+      const pill = document.getElementById("userPill");
+      pill.textContent = profile.name || profile.email || "เข้าสู่ระบบแล้ว";
+      pill.style.display = "inline-block";
+      document.getElementById("signOutBtn").style.display = "inline-block";
+    };
+
+    document.getElementById("signOutBtn").addEventListener("click", () => {
+      if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
+      document.getElementById("userPill").style.display = "none";
+      document.getElementById("signOutBtn").style.display = "none";
+    });
+
+    rebuildSelect();
+    renderScale();
+    newQuestion();
+  </script>
 </body>
 </html>
-
-```
